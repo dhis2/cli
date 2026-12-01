@@ -23,9 +23,9 @@ Runs the tests found in `/src`.
 
 Builds the app and plugin to `build/`. A deployable `.zip` can be found in `build/bundle`.
 
-### `pnpm deploy`
+### `pnpm run deploy`
 
-Deploys the built bundle to a DHIS2 instance (requires the App Management authority). Run `pnpm build` first.
+Deploys the built bundle to a DHIS2 instance (requires the App Management authority). Run `pnpm build` first. Note that `pnpm deploy` without `run` is a different, built-in pnpm command.
 
 ## Before releasing
 
