@@ -9,7 +9,8 @@ const config = {
         plugin: './src/Plugin.tsx',
     },
 
-    // Convention for Capture plugins: CAPTURE_<KIND>. The Capture app does not
+    // Capture plugin types: CAPTURE_FORM_FIELD, CAPTURE_TRACKER_ENROLLMENT,
+    // TRACKER_BULK_DATA_ENTRY. The Capture app does not
     // read this value (plugins are wired up in the Tracker Plugin
     // Configurator); it describes the plugin in /api/apps and the App Hub.
     pluginType: 'CAPTURE_FORM_FIELD',

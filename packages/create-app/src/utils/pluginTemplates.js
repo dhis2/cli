@@ -21,7 +21,7 @@ const pluginTypes = [
     {
         value: 'bulk-data-entry',
         name: 'Capture: bulk data entry plugin',
-        pluginType: 'CAPTURE_TRACKER_BULK_DATA_ENTRY',
+        pluginType: 'TRACKER_BULK_DATA_ENTRY',
     },
     {
         value: 'dashboard',

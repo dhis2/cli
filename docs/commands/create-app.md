@@ -56,12 +56,12 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
 
 `--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType` (you are prompted for it if you don't pass it, and `--yes` defaults to `form-field`):
 
-| `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js`    |
-| ----------------- | -------------------------------------------- | --------------------------------- |
-| `form-field`      | Capture: a field in an event/enrollment form | `CAPTURE_FORM_FIELD`              |
-| `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_TRACKER_ENROLLMENT`      |
-| `bulk-data-entry` | Capture: bulk data entry from working lists  | `CAPTURE_TRACKER_BULK_DATA_ENTRY` |
-| `dashboard`       | Dashboard app: a dashboard item              | `DASHBOARD`                       |
+| `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
+| ----------------- | -------------------------------------------- | ------------------------------ |
+| `form-field`      | Capture: a field in an event/enrollment form | `CAPTURE_FORM_FIELD`           |
+| `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_TRACKER_ENROLLMENT`   |
+| `bulk-data-entry` | Capture: bulk data entry from working lists  | `TRACKER_BULK_DATA_ENTRY`      |
+| `dashboard`       | Dashboard app: a dashboard item              | `DASHBOARD`                    |
 
 The generated project contains:
 
@@ -69,7 +69,7 @@ The generated project contains:
 -   `src/types/plugin.ts`: TypeScript types for the props the host app passes
 -   `src/App.tsx`: a local development harness that renders the plugin with mocked props, so `pnpm start` works without a host app. Remove `entryPoints.app` from `d2.config.js` before release if you don't want it installed as an app.
 
-The Capture app does not read `pluginType`; the `CAPTURE_*` values are a naming convention that describes the plugin in `/api/apps` and the App Hub. Dashboard plugins must use `DASHBOARD`.
+The Capture app does not read `pluginType`; the other values are a naming convention that describes the plugin in `/api/apps` and the App Hub. Dashboard plugins must use `DASHBOARD`.
 
 ## Community templates
 
