@@ -33,7 +33,7 @@ The `app` entry point in `d2.config.js` only exists to run the local harness. If
 
 ## Learn More
 
-- [General plugin guide](https://developers.dhis2.org/docs/plugins/general-plugin-guide/)
-- [Capture plugins](https://developers.dhis2.org/docs/capture-plugins/developer/getting-started)
-- [Dashboard plugins](https://developers.dhis2.org/docs/dashboard-plugins/developer/getting-started)
-- [DHIS2 Application Platform](https://developers.dhis2.org/docs/app-platform/getting-started)
+-   [General plugin guide](https://developers.dhis2.org/docs/plugins/general-plugin-guide/)
+-   [Capture plugins](https://developers.dhis2.org/docs/capture-plugins/developer/getting-started)
+-   [Dashboard plugins](https://developers.dhis2.org/docs/dashboard-plugins/developer/getting-started)
+-   [DHIS2 Application Platform](https://developers.dhis2.org/docs/app-platform/getting-started)
