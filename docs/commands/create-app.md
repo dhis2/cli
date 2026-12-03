@@ -41,12 +41,35 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
                                             new app (TypeScript, pnpm, basic
                                             template) [boolean] [default: false]
   --typescript, --ts, --typeScript          Use TypeScript or JS       [boolean]
-  --template                                Which template to use (Basic, With
-                                            React Router, or GitHub
+  --template                                Which template to use (basic,
+                                            react-router, plugin, or GitHub
                                             template specifier)         [string]
+  --pluginType, --plugin-type               Which kind of plugin to scaffold
+                                            when using the plugin template
+                                            (implies --template plugin)
+     [string] [choices: "form-field", "enrollment", "bulk-data-entry", "dashboard"]
   --packageManager, --package,              Package Manager
   --packagemanager                                                      [string]
 ```
+
+## Plugin template
+
+`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType`. You are prompted for it if you don't pass it, and it is required when using `--yes`:
+
+| `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
+| ----------------- | -------------------------------------------- | ------------------------------ |
+| `form-field`      | Capture: a field in an event/enrollment form | `CAPTURE_FORM_FIELD`           |
+| `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_ENROLLMENT`           |
+| `bulk-data-entry` | Bulk data entry from working lists           | `TRACKER_BULK_DATA_ENTRY`      |
+| `dashboard`       | Dashboard app: a dashboard item              | `DASHBOARD`                    |
+
+The generated project contains:
+
+-   `src/Plugin.tsx`: the plugin component, exposed as the `plugin` entry point
+-   `src/types/plugin.ts`: TypeScript types for the props the host app passes
+-   `src/App.tsx`: a local development harness that renders the plugin with mocked props, so `pnpm start` works without a host app. Remove `entryPoints.app` from `d2.config.js` before release if you don't want it installed as an app.
+
+The Capture app does not read `pluginType`; the other values are a naming convention that describes the plugin in `/api/apps` and the App Hub. Dashboard plugins must use `DASHBOARD`.
 
 ## Community templates
 
@@ -80,6 +103,12 @@ pnpm create @dhis2/app my-app --yes
 
 # use the default settings but override the template
 pnpm create @dhis2/app my-app --yes --template react-router
+
+# scaffold a Capture form field plugin
+pnpm create @dhis2/app my-plugin --template plugin --pluginType form-field
+
+# scaffold a Dashboard plugin with the other defaults (--pluginType implies --template plugin)
+pnpm create @dhis2/app my-plugin --yes --pluginType dashboard
 
 # use a custom template from GitHub (owner/repo)
 pnpm create @dhis2/app my-app --template owner/repo

@@ -5,6 +5,14 @@ const { input, select } = require('@inquirer/prompts')
 const fg = require('fast-glob')
 const fs = require('fs-extra')
 const { default: getPackageManager } = require('./utils/getPackageManager')
+const {
+    pluginBaseTemplateDirectory,
+    pluginTypes,
+    pluginTypeValues,
+    getPluginOverlayDirectory,
+    resolvePluginOptions,
+    assertPluginTypeChosen,
+} = require('./utils/pluginTemplates')
 const resolveExternalTemplateSource = require('./utils/resolveExternalTemplateSource')
 
 process.on('uncaughtException', (error) => {
@@ -47,8 +55,15 @@ const commandHandler = {
         },
         template: {
             description:
-                'Which template to use (Basic, With React Router, or GitHub template specifier)',
+                'Which template to use (basic, react-router, plugin, or GitHub template specifier)',
             type: 'string',
+        },
+        pluginType: {
+            description:
+                'Which kind of plugin to scaffold (implies --template plugin). Required with --template plugin when using --yes',
+            type: 'string',
+            choices: pluginTypeValues,
+            alias: ['plugin-type', 'plugintype'],
         },
         packageManager: {
             description: 'Package Manager',
@@ -65,6 +80,10 @@ const getBuiltInTemplateDirectory = (templateName) => {
 
     if (templateName === 'react-router') {
         return templates.templateWithReactRouter
+    }
+
+    if (templateName === 'plugin') {
+        return pluginBaseTemplateDirectory
     }
 
     return null
@@ -90,11 +109,23 @@ const command = {
             reporter.log(`name of project: ${name}`)
         }
 
+        let resolvedPluginOptions
+        try {
+            resolvedPluginOptions = resolvePluginOptions({
+                template: argv.template,
+                pluginType: argv.pluginType,
+            })
+        } catch (error) {
+            reporter.error(error.message)
+            process.exit(1)
+        }
+
         const selectedOptions = {
             typeScript: argv.typescript ?? true,
             packageManager:
                 argv.packageManager ?? getPackageManager() ?? 'pnpm',
-            templateSource: argv.template ?? 'basic',
+            templateSource: resolvedPluginOptions.template ?? 'basic',
+            pluginType: resolvedPluginOptions.pluginType,
         }
 
         if (!useDefauls) {
@@ -111,7 +142,7 @@ const command = {
                 selectedOptions.typeScript = language === 'ts'
             }
 
-            if (argv.template === undefined) {
+            if (resolvedPluginOptions.template === undefined) {
                 const template = await select({
                     message: 'Select a template',
                     default: 'basic',
@@ -120,6 +151,10 @@ const command = {
                         {
                             name: 'Template with React Router',
                             value: 'react-router',
+                        },
+                        {
+                            name: 'Plugin (Capture or Dashboard)',
+                            value: 'plugin',
                         },
                         {
                             name: 'Custom template from Git',
@@ -138,6 +173,30 @@ const command = {
                     selectedOptions.templateSource = template
                 }
             }
+
+            if (
+                selectedOptions.templateSource === 'plugin' &&
+                argv.pluginType === undefined
+            ) {
+                selectedOptions.pluginType = await select({
+                    message: 'Which kind of plugin?',
+                    choices: pluginTypes.map(({ name, value }) => ({
+                        name,
+                        value,
+                    })),
+                })
+            }
+        }
+
+        // With --yes there is no prompt, so --pluginType must be passed
+        try {
+            assertPluginTypeChosen({
+                template: selectedOptions.templateSource,
+                pluginType: selectedOptions.pluginType,
+            })
+        } catch (error) {
+            reporter.error(error.message)
+            process.exit(1)
         }
 
         reporter.info(
@@ -162,7 +221,9 @@ const command = {
 
         reporter.info(`${chalk.cyan('Selected options:')}`)
         for (const [x, y] of Object.entries(selectedOptions)) {
-            reporter.info(`    ${x}: ${y}`)
+            if (y !== undefined) {
+                reporter.info(`    ${x}: ${y}`)
+            }
         }
 
         try {
@@ -186,6 +247,14 @@ const command = {
 
             if (builtInTemplatePath) {
                 fs.copySync(builtInTemplatePath, cwd)
+                if (selectedOptions.templateSource === 'plugin') {
+                    // plugin = shared base + the files for one plugin type
+                    fs.copySync(
+                        getPluginOverlayDirectory(selectedOptions.pluginType),
+                        cwd,
+                        { overwrite: true }
+                    )
+                }
             } else {
                 resolvedExternalTemplate = await resolveExternalTemplateSource(
                     selectedOptions.templateSource
@@ -330,7 +399,10 @@ const command = {
             })
 
             reporter.debug('    Deleting TS files')
-            const filePathsToRemove = path.join(paths.base, '/src/**/*.ts[x]')
+            const filePathsToRemove = path.join(
+                paths.base,
+                '/src/**/*.{ts,tsx}'
+            )
             const filesToRemove = await fg.glob(filePathsToRemove)
 
             filesToRemove.forEach((file) => {

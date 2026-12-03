@@ -1,0 +1,26 @@
+.harness {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pluginFrame {
+    border: 1px dashed #a0adba;
+    border-radius: 4px;
+    padding: 16px;
+    background: #ffffff;
+}
+
+.log {
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 8px;
+    max-height: 240px;
+    overflow: auto;
+}
