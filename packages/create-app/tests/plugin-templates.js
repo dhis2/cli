@@ -15,7 +15,7 @@ test('resolvePluginOptions', (t) => {
     t.deepEqual(
         resolvePluginOptions({ template: 'plugin', pluginType: undefined }),
         { template: 'plugin', pluginType: undefined },
-        'plugin template has no default plugin type'
+        'plugin type is left for the prompt when not passed'
     )
     t.deepEqual(
         resolvePluginOptions({ template: 'plugin', pluginType: 'dashboard' }),

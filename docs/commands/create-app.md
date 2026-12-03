@@ -54,13 +54,13 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
 
 ## Plugin template
 
-`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType`. There is no default: you are prompted for it if you don't pass it, and it is required when using `--yes`:
+`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType`. You are prompted for it if you don't pass it, and it is required when using `--yes`:
 
 | `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
 | ----------------- | -------------------------------------------- | ------------------------------ |
 | `form-field`      | Capture: a field in an event/enrollment form | `CAPTURE_FORM_FIELD`           |
 | `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_ENROLLMENT`           |
-| `bulk-data-entry` | Capture: bulk data entry from working lists  | `TRACKER_BULK_DATA_ENTRY`      |
+| `bulk-data-entry` | Bulk data entry from working lists           | `TRACKER_BULK_DATA_ENTRY`      |
 | `dashboard`       | Dashboard app: a dashboard item              | `DASHBOARD`                    |
 
 The generated project contains:

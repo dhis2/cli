@@ -20,7 +20,7 @@ const pluginTypes = [
     },
     {
         value: 'bulk-data-entry',
-        name: 'Capture: bulk data entry plugin',
+        name: 'Bulk data entry plugin',
         pluginType: 'TRACKER_BULK_DATA_ENTRY',
     },
     {
@@ -47,9 +47,7 @@ const getPluginOverlayDirectory = (value) => {
 
 /**
  * Works out the template and plugin type from CLI args.
- * Passing --pluginType on its own implies --template plugin. There is no
- * default plugin type: with --template plugin and no --pluginType, the
- * plugin type stays undefined and the user is prompted for it.
+ * Passing --pluginType on its own implies --template plugin.
  */
 const resolvePluginOptions = ({ template, pluginType }) => {
     if (pluginType !== undefined && template === undefined) {

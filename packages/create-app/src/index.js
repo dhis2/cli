@@ -188,7 +188,7 @@ const command = {
             }
         }
 
-        // There is no default plugin type: with --yes it must be passed explicitly
+        // With --yes there is no prompt, so --pluginType must be passed
         try {
             assertPluginTypeChosen({
                 template: selectedOptions.templateSource,
