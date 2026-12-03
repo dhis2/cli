@@ -9,11 +9,11 @@ const config = {
         plugin: './src/Plugin.tsx',
     },
 
-    // Capture plugin types: CAPTURE_FORM_FIELD, CAPTURE_TRACKER_ENROLLMENT,
+    // Capture plugin types: CAPTURE_FORM_FIELD, CAPTURE_ENROLLMENT,
     // TRACKER_BULK_DATA_ENTRY. The Capture app does not
     // read this value (plugins are wired up in the Tracker Plugin
     // Configurator); it describes the plugin in /api/apps and the App Hub.
-    pluginType: 'CAPTURE_TRACKER_ENROLLMENT',
+    pluginType: 'CAPTURE_ENROLLMENT',
 
     viteConfigExtensions: './viteConfigExtensions.mts',
 }

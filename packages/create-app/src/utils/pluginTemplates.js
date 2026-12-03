@@ -16,7 +16,7 @@ const pluginTypes = [
     {
         value: 'enrollment',
         name: 'Capture: enrollment page plugin',
-        pluginType: 'CAPTURE_TRACKER_ENROLLMENT',
+        pluginType: 'CAPTURE_ENROLLMENT',
     },
     {
         value: 'bulk-data-entry',

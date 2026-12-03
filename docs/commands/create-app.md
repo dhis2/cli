@@ -59,7 +59,7 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
 | `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
 | ----------------- | -------------------------------------------- | ------------------------------ |
 | `form-field`      | Capture: a field in an event/enrollment form | `CAPTURE_FORM_FIELD`           |
-| `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_TRACKER_ENROLLMENT`   |
+| `enrollment`      | Capture: enrollment dashboard / event pages  | `CAPTURE_ENROLLMENT`           |
 | `bulk-data-entry` | Capture: bulk data entry from working lists  | `TRACKER_BULK_DATA_ENTRY`      |
 | `dashboard`       | Dashboard app: a dashboard item              | `DASHBOARD`                    |
 
