@@ -54,7 +54,7 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
 
 ## Plugin template
 
-`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType` (you are prompted for it if you don't pass it, and `--yes` defaults to `form-field`):
+`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType`. There is no default: you are prompted for it if you don't pass it, and it is required when using `--yes`:
 
 | `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
 | ----------------- | -------------------------------------------- | ------------------------------ |

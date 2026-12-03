@@ -5,17 +5,17 @@ const {
     pluginBaseTemplateDirectory,
     pluginTypes,
     pluginTypeValues,
-    defaultPluginType,
     isValidPluginType,
     getPluginOverlayDirectory,
     resolvePluginOptions,
+    assertPluginTypeChosen,
 } = require('../src/utils/pluginTemplates')
 
 test('resolvePluginOptions', (t) => {
     t.deepEqual(
         resolvePluginOptions({ template: 'plugin', pluginType: undefined }),
-        { template: 'plugin', pluginType: defaultPluginType },
-        'plugin template defaults to the default plugin type'
+        { template: 'plugin', pluginType: undefined },
+        'plugin template has no default plugin type'
     )
     t.deepEqual(
         resolvePluginOptions({ template: 'plugin', pluginType: 'dashboard' }),
@@ -118,5 +118,34 @@ test('each plugin overlay has the files it needs', (t) => {
             `${value} pluginType passes app-platform validation`
         )
     })
+    t.end()
+})
+
+test('assertPluginTypeChosen', (t) => {
+    t.throws(
+        () =>
+            assertPluginTypeChosen({
+                template: 'plugin',
+                pluginType: undefined,
+            }),
+        /--pluginType is required with --template plugin/,
+        'plugin template without a plugin type throws'
+    )
+    t.doesNotThrow(
+        () =>
+            assertPluginTypeChosen({
+                template: 'plugin',
+                pluginType: 'dashboard',
+            }),
+        'plugin template with a plugin type is accepted'
+    )
+    t.doesNotThrow(
+        () =>
+            assertPluginTypeChosen({
+                template: 'basic',
+                pluginType: undefined,
+            }),
+        'non-plugin templates do not need a plugin type'
+    )
     t.end()
 })

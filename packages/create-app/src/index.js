@@ -9,9 +9,9 @@ const {
     pluginBaseTemplateDirectory,
     pluginTypes,
     pluginTypeValues,
-    defaultPluginType,
     getPluginOverlayDirectory,
     resolvePluginOptions,
+    assertPluginTypeChosen,
 } = require('./utils/pluginTemplates')
 const resolveExternalTemplateSource = require('./utils/resolveExternalTemplateSource')
 
@@ -59,7 +59,8 @@ const commandHandler = {
             type: 'string',
         },
         pluginType: {
-            description: `Which kind of plugin to scaffold when using the plugin template (implies --template plugin). Default: ${defaultPluginType}`,
+            description:
+                'Which kind of plugin to scaffold (implies --template plugin). Required with --template plugin when using --yes',
             type: 'string',
             choices: pluginTypeValues,
             alias: ['plugin-type', 'plugintype'],
@@ -179,13 +180,23 @@ const command = {
             ) {
                 selectedOptions.pluginType = await select({
                     message: 'Which kind of plugin?',
-                    default: defaultPluginType,
                     choices: pluginTypes.map(({ name, value }) => ({
                         name,
                         value,
                     })),
                 })
             }
+        }
+
+        // There is no default plugin type: with --yes it must be passed explicitly
+        try {
+            assertPluginTypeChosen({
+                template: selectedOptions.templateSource,
+                pluginType: selectedOptions.pluginType,
+            })
+        } catch (error) {
+            reporter.error(error.message)
+            process.exit(1)
         }
 
         reporter.info(

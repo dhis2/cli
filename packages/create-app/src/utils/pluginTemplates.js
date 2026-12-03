@@ -30,8 +30,6 @@ const pluginTypes = [
     },
 ]
 
-const defaultPluginType = 'form-field'
-
 const pluginTypeValues = pluginTypes.map(({ value }) => value)
 
 const isValidPluginType = (value) => pluginTypeValues.includes(value)
@@ -49,14 +47,16 @@ const getPluginOverlayDirectory = (value) => {
 
 /**
  * Works out the template and plugin type from CLI args.
- * Passing --pluginType on its own implies --template plugin.
+ * Passing --pluginType on its own implies --template plugin. There is no
+ * default plugin type: with --template plugin and no --pluginType, the
+ * plugin type stays undefined and the user is prompted for it.
  */
 const resolvePluginOptions = ({ template, pluginType }) => {
     if (pluginType !== undefined && template === undefined) {
         return { template: 'plugin', pluginType }
     }
     if (template === 'plugin') {
-        return { template, pluginType: pluginType ?? defaultPluginType }
+        return { template, pluginType }
     }
     if (pluginType !== undefined) {
         throw new Error(
@@ -66,12 +66,26 @@ const resolvePluginOptions = ({ template, pluginType }) => {
     return { template, pluginType: undefined }
 }
 
+/**
+ * Throws if the plugin template was chosen without a plugin type, e.g.
+ * `--template plugin --yes`, where there is no prompt to ask for one.
+ */
+const assertPluginTypeChosen = ({ template, pluginType }) => {
+    if (template === 'plugin' && pluginType === undefined) {
+        throw new Error(
+            `--pluginType is required with --template plugin. Choose one of: ${pluginTypeValues.join(
+                ', '
+            )}`
+        )
+    }
+}
+
 module.exports = {
     pluginBaseTemplateDirectory,
     pluginTypes,
     pluginTypeValues,
-    defaultPluginType,
     isValidPluginType,
     getPluginOverlayDirectory,
     resolvePluginOptions,
+    assertPluginTypeChosen,
 }
