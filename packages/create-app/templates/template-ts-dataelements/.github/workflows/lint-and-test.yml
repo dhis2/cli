@@ -1,0 +1,25 @@
+name: lint-and-test
+
+on: push
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ !contains(fromJSON('["refs/heads/master", "refs/heads/main"]'), github.ref) }}
+
+jobs:
+    lint-commits:
+        uses: dhis2/workflows-platform/.github/workflows/lint-commits.yml@v2
+    lint:
+        uses: dhis2/workflows-platform/.github/workflows/lint.yml@v2
+    test:
+        uses: dhis2/workflows-platform/.github/workflows/test.yml@v2
+
+    # To publish releases to the DHIS2 App Hub automatically on every push to the default
+    # branch, set `id` in d2.config.js, add the DHIS2_BOT_GITHUB_TOKEN and
+    # DHIS2_BOT_APPHUB_TOKEN repository secrets, and uncomment:
+    #
+    # release:
+    #     needs: [lint-commits, lint, test]
+    #     if: '!github.event.push.repository.fork'
+    #     uses: dhis2/workflows-platform/.github/workflows/release.yml@v2
+    #     secrets: inherit

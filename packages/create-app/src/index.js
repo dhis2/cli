@@ -1,7 +1,7 @@
 const { execSync } = require('child_process')
 const path = require('path')
 const { reporter, exec, chalk } = require('@dhis2/cli-helpers-engine')
-const { input, select } = require('@inquirer/prompts')
+const { confirm, input, select } = require('@inquirer/prompts')
 const fg = require('fast-glob')
 const fs = require('fs-extra')
 const { default: getPackageManager } = require('./utils/getPackageManager')
@@ -43,7 +43,7 @@ const commandHandler = {
     builder: {
         yes: {
             description:
-                'Skips interactive setup questions, using default options to create the new app (TypeScript, pnpm, basic template)',
+                'Skips interactive setup questions, using default options to create the new app (TypeScript, pnpm, basic template, no git hooks or CI workflows)',
             type: 'boolean',
             default: false,
             alias: 'y',
@@ -70,7 +70,40 @@ const commandHandler = {
             type: 'string',
             alias: ['package', 'packagemanager'],
         },
+        gitHooks: {
+            description:
+                'Set up git hooks: husky + lint-staged on pre-commit and commitlint on commit-msg (built-in templates only)',
+            type: 'boolean',
+            alias: ['git-hooks', 'githooks'],
+        },
+        ci: {
+            description:
+                'Add GitHub Actions workflows using dhis2/workflows-platform (built-in templates with pnpm only)',
+            type: 'boolean',
+        },
     },
+}
+
+// Files that only belong in the generated app when the matching option is enabled
+const gitHooksFiles = ['.husky', 'commitlint.config.mjs']
+const gitHooksDevDependencies = [
+    'husky',
+    'lint-staged',
+    '@commitlint/cli',
+    '@dhis2/config-commitlint',
+]
+const ciFiles = ['.github']
+
+const isInsideGitRepo = (cwd) => {
+    try {
+        execSync('git rev-parse --is-inside-work-tree', {
+            cwd,
+            stdio: 'ignore',
+        })
+        return true
+    } catch {
+        return false
+    }
 }
 
 const getBuiltInTemplateDirectory = (templateName) => {
@@ -203,6 +236,42 @@ const command = {
             process.exit(1)
         }
 
+        // git hooks and CI only apply to the built-in templates; a custom template
+        // ships whatever its author included
+        const builtInTemplate =
+            getBuiltInTemplateDirectory(selectedOptions.templateSource) !== null
+        // the dhis2/workflows-platform@v2 reusable workflows are pnpm-only
+        const ciSupported =
+            builtInTemplate && selectedOptions.packageManager === 'pnpm'
+
+        if (argv.ci && !ciSupported) {
+            reporter.warn(
+                'CI workflows are only available for the built-in templates with pnpm - skipping them.'
+            )
+        }
+
+        // both are opt-in: off unless passed as a flag or confirmed in the wizard
+        selectedOptions.gitHooks = builtInTemplate && (argv.gitHooks ?? false)
+        selectedOptions.ci = ciSupported && (argv.ci ?? false)
+
+        if (!useDefauls) {
+            if (builtInTemplate && argv.gitHooks === undefined) {
+                selectedOptions.gitHooks = await confirm({
+                    message:
+                        'Set up git hooks (lint and format staged files, check commit messages)?',
+                    default: false,
+                })
+            }
+
+            if (ciSupported && argv.ci === undefined) {
+                selectedOptions.ci = await confirm({
+                    message:
+                        'Add GitHub Actions workflows (lint, test, commit and PR title checks)?',
+                    default: false,
+                })
+            }
+        }
+
         reporter.info(
             `Initialising a new project using "${selectedOptions.packageManager}" as a package manager.`
         )
@@ -234,10 +303,25 @@ const command = {
             // Running git clean on templates folder
             // This is  useful in local development if you have built the templates for testing
             // and want to make sure to delete d2 and node_modules folders before copying the template
-            execSync(`git clean -X -f -- ${templates.templateRoot}`, {
-                stdio: 'ignore',
-            })
-            reporter.debug('Successfully ran git clean')
+            // -d is needed to remove ignored directories (node_modules, .d2, build), and the
+            // command must run inside the templates folder, otherwise git refuses a path
+            // outside the repository it was invoked from.
+            // Only clean inside the dhis2/cli checkout itself: when the CLI is installed in
+            // another repository's (ignored) node_modules, every template file counts as
+            // ignored and would be deleted.
+            const repoRoot = execSync('git rev-parse --show-toplevel', {
+                cwd: templates.templateRoot,
+                encoding: 'utf8',
+                stdio: ['ignore', 'pipe', 'ignore'],
+            }).trim()
+            const cliRoot = path.resolve(__dirname, '../../..')
+            if (fs.realpathSync(repoRoot) === fs.realpathSync(cliRoot)) {
+                execSync('git clean -X -d -f -- .', {
+                    cwd: templates.templateRoot,
+                    stdio: 'ignore',
+                })
+                reporter.debug('Successfully ran git clean')
+            }
         } catch (err) {
             reporter.debug(err)
         }
@@ -285,6 +369,8 @@ const command = {
                 __dirname,
                 '../templates/prettierignore'
             ),
+            readme: path.join(cwd, 'README.md'),
+            huskyPreCommit: path.join(cwd, '.husky/pre-commit'),
         }
 
         // .gitignore file seems to be removed from the published npm package, so copying it separately here
@@ -310,12 +396,21 @@ const command = {
                 true,
                 (f) => f.replace('{{template-name}}', name),
             ],
-
-            // [
-            //     path.join(paths.base, '.husky/pre-commit'),
-            //     !pnpm,
-            //     (f) => f.replace(/pnpm/gm, pkgManager),
-            // ],
+            [paths.config, true, (f) => f.replace('{{template-name}}', name)],
+            [
+                paths.huskyPreCommit,
+                !pnpm,
+                (f) => f.replace(/pnpm/gm, npm ? 'npx' : pkgManager),
+            ],
+            [
+                paths.readme,
+                !pnpm,
+                (f) =>
+                    f
+                        // the pnpm badge doesn't apply to yarn/npm projects
+                        .replace(/^\[!\[pnpm\].*\n\n/m, '')
+                        .replace(/pnpm/gm, pkgManager),
+            ],
             [
                 paths.package,
                 yarn,
@@ -353,6 +448,22 @@ const command = {
 
             fs.writeFileSync(filePath, fileContent)
         })
+
+        // strip the optional parts of the built-in templates that weren't selected
+        if (builtInTemplate && !selectedOptions.ci) {
+            ciFiles.forEach((file) => fs.removeSync(path.join(cwd, file)))
+        }
+        if (builtInTemplate && !selectedOptions.gitHooks) {
+            gitHooksFiles.forEach((file) => fs.removeSync(path.join(cwd, file)))
+
+            const packageJson = fs.readJsonSync(paths.package)
+            delete packageJson.scripts?.prepare
+            delete packageJson['lint-staged']
+            gitHooksDevDependencies.forEach(
+                (dependency) => delete packageJson.devDependencies?.[dependency]
+            )
+            fs.writeJsonSync(paths.package, packageJson, { spaces: 4 })
+        }
 
         // copy correct lock file for npm/yarn
         if (!pnpm) {
@@ -426,6 +537,26 @@ const command = {
             }
 
             reporter.info('Finished preparing JavaScript template')
+        }
+
+        // Initialise a git repository before installing, so that husky's "prepare"
+        // script can install the git hooks. Skip if neither git hooks nor CI were
+        // selected, if the app is created inside an existing repository (e.g. a
+        // monorepo), or if git isn't available.
+        const wantsGitRepo = selectedOptions.gitHooks || selectedOptions.ci
+        if (wantsGitRepo && !isInsideGitRepo(paths.base)) {
+            try {
+                execSync('git init --quiet', {
+                    cwd: paths.base,
+                    stdio: 'ignore',
+                })
+                reporter.info('Initialised a git repository')
+            } catch (err) {
+                reporter.warn(
+                    'Could not initialise a git repository - git hooks (husky) will be set up the next time dependencies are installed inside a git repository.'
+                )
+                reporter.debug(err)
+            }
         }
 
         reporter.info(`Running '${pkgManager} install'`)
