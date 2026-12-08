@@ -4,32 +4,45 @@
     "description": "",
     "license": "BSD-3-Clause",
     "private": true,
-    "packageManager": "pnpm@10.13.1",
+    "packageManager": "pnpm@12.27.0",
     "scripts": {
         "build": "d2-app-scripts build",
         "start": "d2-app-scripts start",
         "test": "d2-app-scripts test",
         "deploy": "d2-app-scripts deploy",
         "lint": "eslint && prettier -c .",
-        "format": "prettier . -w"
+        "format": "prettier . -w",
+        "prepare": "husky"
     },
     "dependencies": {
-        "@dhis2/app-runtime": "^3.15.1",
-        "@dhis2/ui": "^10.11.0",
+        "@dhis2/app-runtime": "^3.18.0",
+        "@dhis2/d2-i18n": "^1.2.0",
+        "@dhis2/ui": "^10.23.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
     "devDependencies": {
-        "@dhis2/cli-app-scripts": "12.10.3",
-        "@dhis2/config-eslint": "^0.2.2",
-        "@dhis2/config-prettier": "^0.2.2",
+        "@commitlint/cli": "^21.3.0",
+        "@dhis2/cli-app-scripts": "12.12.0",
+        "@dhis2/config-commitlint": "^0.4.0",
+        "@dhis2/config-eslint": "^0.4.0",
+        "@dhis2/config-prettier": "^0.4.0",
         "@eslint/compat": "^2.0.0",
         "@types/jest": "^30.0.0",
-        "@types/react": "^19.2.7",
-        "@types/react-dom": "^19.2.3",
+        "@types/react": "^18.3.32",
+        "@types/react-dom": "^18.3.7",
         "eslint": "^9.39.2",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.0",
         "prettier": "^3.7.4",
         "typescript": "^5.9.3",
         "vite": "^7.3.0"
+    },
+    "lint-staged": {
+        "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "!(*.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.mts|*.cts)": "prettier --write --ignore-unknown"
     }
 }

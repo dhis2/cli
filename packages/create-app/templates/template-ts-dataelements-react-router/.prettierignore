@@ -1,0 +1,4 @@
+# Lockfiles are written by the package manager in its own format
+pnpm-lock.yaml
+package-lock.json
+yarn.lock

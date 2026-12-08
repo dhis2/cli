@@ -23,7 +23,7 @@ npx @dhis2/create-app --yes
 # or npm create @dhis2/app -- --yes
 ```
 
-By passing `--yes` argument, this will create a new DHIS2 web application using the default options without prompting (using `pnpm` as a package manager, and `TypeScript` as the language, and the default `basic` template).
+By passing `--yes` argument, this will create a new DHIS2 web application using the default options without prompting (using `pnpm` as a package manager, `TypeScript` as the language, and the default `basic` template, without git hooks or CI workflows).
 
 If you omit the `--yes` argument (`pnpm create @dhis2/app project-name`), then you will be prompted and guided through a wizard to choose your options.
 
@@ -46,6 +46,26 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
                                             template specifier)         [string]
   --packageManager, --package,              Package Manager
   --packagemanager                                                      [string]
+  --gitHooks, --git-hooks, --githooks       Set up git hooks: husky +
+                                            lint-staged on pre-commit and
+                                            commitlint on commit-msg (built-in
+                                            templates only)            [boolean]
+  --ci                                      Add GitHub Actions workflows using
+                                            dhis2/workflows-platform (built-in
+                                            templates with pnpm only)  [boolean]
+```
+
+## Git hooks and CI
+
+The built-in templates come with two optional parts. Both are opt-in: pass the flag, or answer yes when the wizard asks.
+
+-   **Git hooks** (`--git-hooks`): a [husky](https://typicode.github.io/husky/) pre-commit hook that runs ESLint and Prettier on staged files with [lint-staged](https://github.com/lint-staged/lint-staged), and a commit-msg hook that checks commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) using `@dhis2/config-commitlint`. The CLI initialises a git repository for the app (unless it is created inside an existing one) so the hooks are installed straight away.
+-   **CI workflows** (`--ci`): GitHub Actions workflows in `.github/workflows` that lint commit messages, lint and test the app on every push, and lint pull request titles, using the shared [dhis2/workflows-platform](https://github.com/dhis2/workflows-platform) reusable workflows. A job that publishes releases to the [App Hub](https://apps.dhis2.org) is included but commented out. These workflows require pnpm, so they are only added to pnpm apps.
+
+For example, to create an app with both:
+
+```sh
+pnpm create @dhis2/app project-name --yes --git-hooks --ci
 ```
 
 ## Community templates

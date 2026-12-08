@@ -16,7 +16,7 @@ npx @dhis2/create-app --yes
 # npm create @dhis2/app -- --yes
 ```
 
-By passing `--yes` argument, this will create a new DHIS2 web application using the default options without prompting (using `pnpm` as a package manager, and `TypeScript` as the language).
+By passing `--yes` argument, this will create a new DHIS2 web application using the default options without prompting (using `pnpm` as a package manager, `TypeScript` as the language; git hooks and CI workflows are opt-in with `--git-hooks` and `--ci`).
 
 If you omit the `--yes` argument `pnpm create @dhis2/app project-name` then you will be prompted and guided through a wizard to choose your options.
 
