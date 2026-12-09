@@ -1,3 +1,10 @@
+# [5.5.0](https://github.com/dhis2/cli/compare/v5.4.0...v5.5.0) (2026-12-09)
+
+
+### Features
+
+* **create-app:** add plugin template ([#644](https://github.com/dhis2/cli/issues/644)) ([43f7f32](https://github.com/dhis2/cli/commit/43f7f320c822ae37f58d7e0cd7c46eb740b86d64))
+
 # [5.4.0](https://github.com/dhis2/cli/compare/v5.3.1...v5.4.0) (2026-02-24)
 
 
