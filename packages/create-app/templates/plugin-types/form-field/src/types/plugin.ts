@@ -15,6 +15,44 @@ export type FieldValueOptions = {
     error?: string
 }
 
+export type Icon = {
+    name?: string
+    color?: string
+}
+
+export type Option = {
+    code: string
+    value: string | number | boolean
+    text: string
+    description?: string
+    icon?: Icon
+    attributes?: Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+export type OptionSet = {
+    options: Option[]
+    inputType: 'dropdown' | 'verticalRadiobuttons' | 'horizontalRadiobuttons'
+    viewType?: 'ICON' | 'ICON_WITH_COLOR'
+    emptyText?: string
+    attributes?: Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+export type Unique = {
+    generatable: boolean
+    scope: 'entireSystem' | 'organisationUnit'
+}
+
+export type SearchOperator =
+    | 'LIKE'
+    | 'SW'
+    | 'EW'
+    | 'EQ'
+    | 'RANGE'
+    | 'GE'
+    | 'LE'
+    | 'NULL'
+    | '!NULL'
+
 export type FieldMetadata = {
     name: string
     shortName: string
@@ -29,11 +67,15 @@ export type FieldMetadata = {
     displayInReports: boolean
     searchable?: boolean
     url?: string
-    optionSet?: any // eslint-disable-line @typescript-eslint/no-explicit-any
-    icon?: any // eslint-disable-line @typescript-eslint/no-explicit-any
-    unique?: any // eslint-disable-line @typescript-eslint/no-explicit-any
+    optionSet?: OptionSet
+    icon?: Icon
+    unique?: Unique
     /** Custom attributes mapped in the configurator, keyed by plugin-side name */
     attributes?: Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+    inherit?: boolean
+    minCharactersToSearch?: number
+    searchOperator?: SearchOperator
+    allowFutureDate?: boolean
 }
 
 export type FieldsMetadata = Record<string, FieldMetadata>
@@ -49,17 +91,69 @@ export type SetFieldValueProps = {
     options?: FieldValueOptions
 }
 
-export type ContextFieldId = 'geometry' | 'occurredAt' | 'enrolledAt'
+/**
+ * Form-level values that aren't data elements. Only the ones the current form
+ * has can be set: see "What each page exposes" in the Capture form field
+ * plugin docs. `orgUnit` and `scheduledAt` need Capture 107.10.1 or later.
+ */
+export type ContextFieldId =
+    | 'orgUnit'
+    | 'enrolledAt'
+    | 'occurredAt'
+    | 'scheduledAt'
+    | 'geometry'
+
+/** The `orgUnit` context value: an object, not an id */
+export type OrgUnitValue = {
+    id: string
+    name: string
+    path?: string
+}
+
+/**
+ * Field values keyed by alias, plus the context values the form has
+ * (`orgUnit`, `enrolledAt`, `occurredAt`, `scheduledAt`, `geometry`).
+ */
+export type FormFieldValues = {
+    /** The org unit set in the form: the one the record is saved under */
+    orgUnit?: OrgUnitValue
+    [alias: string]: any // eslint-disable-line @typescript-eslint/no-explicit-any
+}
 
 export type SetContextFieldValueProps = {
     fieldId: ContextFieldId
     value: any // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
-export type FormFieldPluginProps = {
-    orgUnitId: string
+/**
+ * Ids of the record being edited, from Capture 107.10.1. Which ones are set
+ * depends on the page: see "What each page exposes" in the Capture form field
+ * plugin docs. All are undefined when registering a tracked entity without a
+ * program.
+ */
+export type FormFieldPluginContextIds = {
+    /**
+     * The enrollment owner: the org unit the tracked entity currently belongs
+     * to. Undefined on event programs and before an enrollment exists. For
+     * the org unit set in the form, use `values.orgUnit?.id`.
+     */
+    ownerOrgUnitId?: string
+    programId?: string
+    programStageId?: string
+    enrollmentId?: string
+    eventId?: string
+    teiId?: string
+}
+
+export type FormFieldPluginProps = FormFieldPluginContextIds & {
+    /**
+     * @deprecated Removed in Capture 107.10.1. Use `values.orgUnit?.id` for
+     * the org unit in the form, or `ownerOrgUnitId` for the enrollment owner.
+     * This was the org unit selected in Capture.
+     */
+    orgUnitId?: string
     fieldsMetadata: FieldsMetadata
-    values: Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+    values: FormFieldValues
     errors: Record<string, string[]>
     warnings: Record<string, string[]>
     formSubmitted: boolean

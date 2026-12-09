@@ -9,6 +9,7 @@ import classes from './App.module.css'
 import Plugin, { FIELD_ALIAS } from './Plugin'
 import type {
     FieldsMetadata,
+    FormFieldValues,
     SetContextFieldValueProps,
     SetFieldValueProps,
 } from './types/plugin'
@@ -29,7 +30,10 @@ const mockFieldsMetadata: FieldsMetadata = {
 }
 
 const App: FC = () => {
-    const [values, setValues] = useState<Record<string, unknown>>({})
+    // Capture also puts context values such as the form's org unit in `values`
+    const [values, setValues] = useState<FormFieldValues>({
+        orgUnit: { id: 'DiszpKrYNg8', name: 'Ngelehun CHC' },
+    })
     const [log, setLog] = useState<string[]>([])
 
     const record = (line: string) => {
@@ -53,8 +57,10 @@ const App: FC = () => {
     )
 
     const setContextFieldValue = useCallback(
-        (props: SetContextFieldValueProps) =>
-            record(`setContextFieldValue ${JSON.stringify(props)}`),
+        ({ fieldId, value }: SetContextFieldValueProps) => {
+            record(`setContextFieldValue ${JSON.stringify({ fieldId, value })}`)
+            setValues((prev) => ({ ...prev, [fieldId]: value }))
+        },
         []
     )
 
@@ -63,7 +69,10 @@ const App: FC = () => {
             <h2>Form field plugin harness</h2>
             <div className={classes.pluginFrame}>
                 <Plugin
-                    orgUnitId="DiszpKrYNg8"
+                    ownerOrgUnitId="DiszpKrYNg8"
+                    programId="IpHINAT79UW"
+                    teiId="mock-tei-id"
+                    enrollmentId="mock-enrollment-id"
                     fieldsMetadata={mockFieldsMetadata}
                     values={values}
                     errors={{}}

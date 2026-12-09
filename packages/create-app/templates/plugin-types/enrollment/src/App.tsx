@@ -19,6 +19,7 @@ const MOCK_PROGRAM_ID = 'IpHINAT79UW'
 type TrackedEntity = {
     trackedEntity: string
     orgUnit: string
+    programOwners?: { orgUnit: string; program: string }[]
     enrollments?: { enrollment: string; program: string }[]
 }
 
@@ -38,7 +39,7 @@ const query = {
             // DHIS2 41+. On 40.x use `ouMode: 'ACCESSIBLE'` instead.
             orgUnitMode: 'ACCESSIBLE',
             pageSize: 1,
-            fields: 'trackedEntity,orgUnit,enrollments[enrollment,program]',
+            fields: 'trackedEntity,orgUnit,programOwners[orgUnit,program],enrollments[enrollment,program]',
         },
     },
 }
@@ -69,6 +70,11 @@ const App: FC = () => {
         )
     }
 
+    // Capture passes the program owner, not the registering org unit
+    const ownerOrgUnitId =
+        te.programOwners?.find((o) => o.program === MOCK_PROGRAM_ID)?.orgUnit ??
+        te.orgUnit
+
     const navigate = (path: string) => {
         console.log('navigate', path)
         setLog((prev) => [...prev, `navigate("${path}")`])
@@ -81,7 +87,7 @@ const App: FC = () => {
                 <Plugin
                     enrollmentId={enrollment.enrollment}
                     teiId={te.trackedEntity}
-                    orgUnitId={te.orgUnit}
+                    ownerOrgUnitId={ownerOrgUnitId}
                     programId={MOCK_PROGRAM_ID}
                     navigate={navigate}
                 />

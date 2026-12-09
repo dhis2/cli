@@ -32,9 +32,12 @@ const query = {
 const Plugin: FC<EnrollmentPluginProps> = ({
     teiId,
     programId,
+    ownerOrgUnitId,
     orgUnitId,
     navigate,
 }) => {
+    // orgUnitId is what Capture before 107.10.1 passes
+    const workingListOrgUnitId = ownerOrgUnitId ?? orgUnitId
     const { loading, error, data } = useDataQuery<QueryResult>(query, {
         variables: { teiId, programId },
     })
@@ -72,7 +75,9 @@ const Plugin: FC<EnrollmentPluginProps> = ({
                     secondary
                     onClick={() =>
                         navigate(
-                            `/?programId=${programId}&orgUnitId=${orgUnitId}`
+                            workingListOrgUnitId
+                                ? `/?programId=${programId}&orgUnitId=${workingListOrgUnitId}`
+                                : `/?programId=${programId}`
                         )
                     }
                 >
