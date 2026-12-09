@@ -1,3 +1,10 @@
+## [5.5.1](https://github.com/dhis2/cli/compare/v5.5.0...v5.5.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **create-app:** use ownerOrgUnitId in plugin templates ([#647](https://github.com/dhis2/cli/issues/647)) ([ae2597b](https://github.com/dhis2/cli/commit/ae2597b9a0766bc4d96f65af9362097cdd6c5217)), closes [dhis2/capture-app#4745](https://github.com/dhis2/capture-app/issues/4745)
+
 # [5.5.0](https://github.com/dhis2/cli/compare/v5.4.0...v5.5.0) (2026-12-09)
 
 
