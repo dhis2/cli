@@ -1,7 +1,12 @@
+const os = require('os')
 const path = require('path')
+const fg = require('fast-glob')
 const fs = require('fs-extra')
 const test = require('tape')
 const {
+    basicTemplateDirectory,
+    basicOnlyEntries,
+    copyPluginTemplate,
     pluginBaseTemplateDirectory,
     pluginTypes,
     pluginTypeValues,
@@ -9,6 +14,7 @@ const {
     getPluginOverlayDirectory,
     resolvePluginOptions,
     assertPluginTypeChosen,
+    assertPluginLanguage,
 } = require('../src/utils/pluginTemplates')
 
 test('resolvePluginOptions', (t) => {
@@ -66,26 +72,78 @@ test('plugin type validation', (t) => {
     t.end()
 })
 
-test('plugin base template has the shared project files', (t) => {
-    const required = [
-        'package.json',
-        'tsconfig.json',
-        'pnpm-lock.yaml',
-        'pnpm-workspace.yaml',
-        'viteConfigExtensions.mts',
-        'src/App.test.tsx',
-        'src/App.module.css',
-    ]
-    required.forEach((file) =>
-        t.ok(
-            fs.existsSync(path.join(pluginBaseTemplateDirectory, file)),
-            `base has ${file}`
+test('plugin project is assembled from basic template, plugin base and overlay', (t) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'create-app-plugin-'))
+    t.teardown(() => fs.removeSync(tmp))
+
+    pluginTypeValues.forEach((value) => {
+        const dest = path.join(tmp, value)
+        copyPluginTemplate(value, dest)
+
+        // from the basic template
+        ;[
+            'package.json',
+            'pnpm-lock.yaml',
+            'pnpm-workspace.yaml',
+            'tsconfig.json',
+            'eslint.config.mjs',
+            'viteConfigExtensions.mts',
+            'types/global.d.ts',
+        ].forEach((file) =>
+            t.ok(fs.existsSync(path.join(dest, file)), `${value} has ${file}`)
         )
-    )
-    t.notOk(
-        fs.existsSync(path.join(pluginBaseTemplateDirectory, 'd2.config.js')),
-        'd2.config.js comes from the overlay'
-    )
+        // from the plugin base and the overlay
+        ;[
+            'README.md',
+            'i18n/en.pot',
+            'src/App.test.tsx',
+            'src/App.module.css',
+            'd2.config.js',
+            'src/App.tsx',
+            'src/Plugin.tsx',
+            'src/types/plugin.ts',
+        ].forEach((file) =>
+            t.ok(fs.existsSync(path.join(dest, file)), `${value} has ${file}`)
+        )
+        t.notOk(
+            fs.existsSync(path.join(dest, 'src/components')),
+            `${value} has none of the basic app's code`
+        )
+        t.equal(
+            fs.readFileSync(path.join(dest, 'README.md'), 'utf8'),
+            fs.readFileSync(
+                path.join(pluginBaseTemplateDirectory, 'README.md'),
+                'utf8'
+            ),
+            `${value} gets the plugin README`
+        )
+        t.equal(
+            fs.readFileSync(path.join(dest, 'd2.config.js'), 'utf8'),
+            fs.readFileSync(
+                path.join(getPluginOverlayDirectory(value), 'd2.config.js'),
+                'utf8'
+            ),
+            `${value} gets the overlay's d2.config.js`
+        )
+    })
+    t.end()
+})
+
+test('plugin base does not copy files from the basic template', (t) => {
+    const files = fg.sync('**/*', {
+        cwd: pluginBaseTemplateDirectory,
+        dot: true,
+        ignore: ['node_modules/**', '.d2/**'],
+    })
+    files.forEach((file) => {
+        const basicFile = path.join(basicTemplateDirectory, file)
+        const topLevel = file.split('/')[0]
+        // a file the basic layer also provides would be a second copy to keep in sync
+        t.ok(
+            !fs.existsSync(basicFile) || basicOnlyEntries.includes(topLevel),
+            `${file} is plugin-specific (or replaces a basic-only file)`
+        )
+    })
     t.end()
 })
 
@@ -146,6 +204,23 @@ test('assertPluginTypeChosen', (t) => {
                 pluginType: undefined,
             }),
         'non-plugin templates do not need a plugin type'
+    )
+    t.end()
+})
+
+test('assertPluginLanguage', (t) => {
+    t.throws(
+        () => assertPluginLanguage({ template: 'plugin', typeScript: false }),
+        /only supports TypeScript/,
+        'plugin template with JavaScript throws'
+    )
+    t.doesNotThrow(
+        () => assertPluginLanguage({ template: 'plugin', typeScript: true }),
+        'plugin template with TypeScript is accepted'
+    )
+    t.doesNotThrow(
+        () => assertPluginLanguage({ template: 'basic', typeScript: false }),
+        'other templates can still use JavaScript'
     )
     t.end()
 })

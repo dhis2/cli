@@ -6,12 +6,12 @@ const fg = require('fast-glob')
 const fs = require('fs-extra')
 const { default: getPackageManager } = require('./utils/getPackageManager')
 const {
-    pluginBaseTemplateDirectory,
+    copyPluginTemplate,
     pluginTypes,
     pluginTypeValues,
-    getPluginOverlayDirectory,
     resolvePluginOptions,
     assertPluginTypeChosen,
+    assertPluginLanguage,
 } = require('./utils/pluginTemplates')
 const resolveExternalTemplateSource = require('./utils/resolveExternalTemplateSource')
 
@@ -82,10 +82,6 @@ const getBuiltInTemplateDirectory = (templateName) => {
         return templates.templateWithReactRouter
     }
 
-    if (templateName === 'plugin') {
-        return pluginBaseTemplateDirectory
-    }
-
     return null
 }
 
@@ -129,19 +125,6 @@ const command = {
         }
 
         if (!useDefauls) {
-            if (argv.typeScript === undefined) {
-                const language = await select({
-                    message: 'Select a language',
-                    default: 'ts',
-                    choices: [
-                        { name: 'JavaScript', value: 'js' },
-                        { name: 'TypeScript', value: 'ts' },
-                    ],
-                })
-
-                selectedOptions.typeScript = language === 'ts'
-            }
-
             if (resolvedPluginOptions.template === undefined) {
                 const template = await select({
                     message: 'Select a template',
@@ -186,6 +169,23 @@ const command = {
                     })),
                 })
             }
+
+            // plugins are TypeScript-only, so don't ask
+            if (
+                argv.typeScript === undefined &&
+                selectedOptions.templateSource !== 'plugin'
+            ) {
+                const language = await select({
+                    message: 'Select a language',
+                    default: 'ts',
+                    choices: [
+                        { name: 'JavaScript', value: 'js' },
+                        { name: 'TypeScript', value: 'ts' },
+                    ],
+                })
+
+                selectedOptions.typeScript = language === 'ts'
+            }
         }
 
         // With --yes there is no prompt, so --pluginType must be passed
@@ -193,6 +193,10 @@ const command = {
             assertPluginTypeChosen({
                 template: selectedOptions.templateSource,
                 pluginType: selectedOptions.pluginType,
+            })
+            assertPluginLanguage({
+                template: selectedOptions.templateSource,
+                typeScript: selectedOptions.typeScript,
             })
         } catch (error) {
             reporter.error(error.message)
@@ -245,16 +249,10 @@ const command = {
                 selectedOptions.templateSource
             )
 
-            if (builtInTemplatePath) {
+            if (selectedOptions.templateSource === 'plugin') {
+                copyPluginTemplate(selectedOptions.pluginType, cwd)
+            } else if (builtInTemplatePath) {
                 fs.copySync(builtInTemplatePath, cwd)
-                if (selectedOptions.templateSource === 'plugin') {
-                    // plugin = shared base + the files for one plugin type
-                    fs.copySync(
-                        getPluginOverlayDirectory(selectedOptions.pluginType),
-                        cwd,
-                        { overwrite: true }
-                    )
-                }
             } else {
                 resolvedExternalTemplate = await resolveExternalTemplateSource(
                     selectedOptions.templateSource
@@ -283,10 +281,20 @@ const command = {
             initYarnLock: path.join(__dirname, '../templates/yarn.lock'),
             initNpmLock: path.join(__dirname, '../templates/package-lock.json'),
             initGitIgnore: path.join(__dirname, '../templates/gitignore'),
+            initPrettierIgnore: path.join(
+                __dirname,
+                '../templates/prettierignore'
+            ),
         }
 
         // .gitignore file seems to be removed from the published npm package, so copying it separately here
         fs.copyFileSync(paths.initGitIgnore, path.join(cwd, '.gitignore'))
+        // Without this, `format` rewrites the lockfile in Prettier's style, the next install
+        // writes it back, and `lint` (prettier -c) fails. Custom templates may bring their own.
+        const prettierIgnore = path.join(cwd, '.prettierignore')
+        if (!fs.existsSync(prettierIgnore)) {
+            fs.copyFileSync(paths.initPrettierIgnore, prettierIgnore)
+        }
 
         const pnpm = selectedOptions.packageManager === 'pnpm'
         const npm = selectedOptions.packageManager === 'npm'

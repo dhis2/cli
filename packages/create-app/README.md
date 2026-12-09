@@ -22,7 +22,7 @@ If you omit the `--yes` argument `pnpm create @dhis2/app project-name` then you 
 
 You can run the commands in `debug` mode to get more verbose logs by passing the `--debug` option (`pnpm create @dhis2/app project-name --debug`).
 
-To scaffold a DHIS2 plugin (Capture form field, enrollment, bulk data entry, or Dashboard) instead of an app, use the plugin template:
+To scaffold a DHIS2 plugin (Capture form field, enrollment, bulk data entry, or Dashboard) instead of an app, use the plugin template (TypeScript only for now):
 
 ```sh
 pnpm create @dhis2/app my-plugin --template plugin --pluginType form-field

@@ -54,7 +54,7 @@ You can run `pnpm create @dhis2/app@alpha --help` for the list of options availa
 
 ## Plugin template
 
-`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. Pick the kind of plugin with `--pluginType`. You are prompted for it if you don't pass it, and it is required when using `--yes`:
+`--template plugin` scaffolds a [DHIS2 plugin](https://developers.dhis2.org/docs/plugins/general-plugin-guide/) in TypeScript. JavaScript is not supported for plugins yet, so `--no-typescript` with `--template plugin` is an error. Pick the kind of plugin with `--pluginType`. You are prompted for it if you don't pass it, and it is required when using `--yes`:
 
 | `--pluginType`    | Host app                                     | `pluginType` in `d2.config.js` |
 | ----------------- | -------------------------------------------- | ------------------------------ |
