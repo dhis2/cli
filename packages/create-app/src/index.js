@@ -5,6 +5,14 @@ const { input, select } = require('@inquirer/prompts')
 const fg = require('fast-glob')
 const fs = require('fs-extra')
 const { default: getPackageManager } = require('./utils/getPackageManager')
+const {
+    copyPluginTemplate,
+    pluginTypes,
+    pluginTypeValues,
+    resolvePluginOptions,
+    assertPluginTypeChosen,
+    assertPluginLanguage,
+} = require('./utils/pluginTemplates')
 const resolveExternalTemplateSource = require('./utils/resolveExternalTemplateSource')
 
 process.on('uncaughtException', (error) => {
@@ -47,8 +55,15 @@ const commandHandler = {
         },
         template: {
             description:
-                'Which template to use (Basic, With React Router, or GitHub template specifier)',
+                'Which template to use (basic, react-router, plugin, or GitHub template specifier)',
             type: 'string',
+        },
+        pluginType: {
+            description:
+                'Which kind of plugin to scaffold (implies --template plugin). Required with --template plugin when using --yes',
+            type: 'string',
+            choices: pluginTypeValues,
+            alias: ['plugin-type', 'plugintype'],
         },
         packageManager: {
             description: 'Package Manager',
@@ -90,28 +105,27 @@ const command = {
             reporter.log(`name of project: ${name}`)
         }
 
+        let resolvedPluginOptions
+        try {
+            resolvedPluginOptions = resolvePluginOptions({
+                template: argv.template,
+                pluginType: argv.pluginType,
+            })
+        } catch (error) {
+            reporter.error(error.message)
+            process.exit(1)
+        }
+
         const selectedOptions = {
             typeScript: argv.typescript ?? true,
             packageManager:
                 argv.packageManager ?? getPackageManager() ?? 'pnpm',
-            templateSource: argv.template ?? 'basic',
+            templateSource: resolvedPluginOptions.template ?? 'basic',
+            pluginType: resolvedPluginOptions.pluginType,
         }
 
         if (!useDefauls) {
-            if (argv.typeScript === undefined) {
-                const language = await select({
-                    message: 'Select a language',
-                    default: 'ts',
-                    choices: [
-                        { name: 'JavaScript', value: 'js' },
-                        { name: 'TypeScript', value: 'ts' },
-                    ],
-                })
-
-                selectedOptions.typeScript = language === 'ts'
-            }
-
-            if (argv.template === undefined) {
+            if (resolvedPluginOptions.template === undefined) {
                 const template = await select({
                     message: 'Select a template',
                     default: 'basic',
@@ -120,6 +134,10 @@ const command = {
                         {
                             name: 'Template with React Router',
                             value: 'react-router',
+                        },
+                        {
+                            name: 'Plugin (Capture or Dashboard)',
+                            value: 'plugin',
                         },
                         {
                             name: 'Custom template from Git',
@@ -138,6 +156,51 @@ const command = {
                     selectedOptions.templateSource = template
                 }
             }
+
+            if (
+                selectedOptions.templateSource === 'plugin' &&
+                argv.pluginType === undefined
+            ) {
+                selectedOptions.pluginType = await select({
+                    message: 'Which kind of plugin?',
+                    choices: pluginTypes.map(({ name, value }) => ({
+                        name,
+                        value,
+                    })),
+                })
+            }
+
+            // plugins are TypeScript-only, so don't ask
+            if (
+                argv.typeScript === undefined &&
+                selectedOptions.templateSource !== 'plugin'
+            ) {
+                const language = await select({
+                    message: 'Select a language',
+                    default: 'ts',
+                    choices: [
+                        { name: 'JavaScript', value: 'js' },
+                        { name: 'TypeScript', value: 'ts' },
+                    ],
+                })
+
+                selectedOptions.typeScript = language === 'ts'
+            }
+        }
+
+        // With --yes there is no prompt, so --pluginType must be passed
+        try {
+            assertPluginTypeChosen({
+                template: selectedOptions.templateSource,
+                pluginType: selectedOptions.pluginType,
+            })
+            assertPluginLanguage({
+                template: selectedOptions.templateSource,
+                typeScript: selectedOptions.typeScript,
+            })
+        } catch (error) {
+            reporter.error(error.message)
+            process.exit(1)
         }
 
         reporter.info(
@@ -162,7 +225,9 @@ const command = {
 
         reporter.info(`${chalk.cyan('Selected options:')}`)
         for (const [x, y] of Object.entries(selectedOptions)) {
-            reporter.info(`    ${x}: ${y}`)
+            if (y !== undefined) {
+                reporter.info(`    ${x}: ${y}`)
+            }
         }
 
         try {
@@ -184,7 +249,9 @@ const command = {
                 selectedOptions.templateSource
             )
 
-            if (builtInTemplatePath) {
+            if (selectedOptions.templateSource === 'plugin') {
+                copyPluginTemplate(selectedOptions.pluginType, cwd)
+            } else if (builtInTemplatePath) {
                 fs.copySync(builtInTemplatePath, cwd)
             } else {
                 resolvedExternalTemplate = await resolveExternalTemplateSource(
@@ -214,10 +281,20 @@ const command = {
             initYarnLock: path.join(__dirname, '../templates/yarn.lock'),
             initNpmLock: path.join(__dirname, '../templates/package-lock.json'),
             initGitIgnore: path.join(__dirname, '../templates/gitignore'),
+            initPrettierIgnore: path.join(
+                __dirname,
+                '../templates/prettierignore'
+            ),
         }
 
         // .gitignore file seems to be removed from the published npm package, so copying it separately here
         fs.copyFileSync(paths.initGitIgnore, path.join(cwd, '.gitignore'))
+        // Without this, `format` rewrites the lockfile in Prettier's style, the next install
+        // writes it back, and `lint` (prettier -c) fails. Custom templates may bring their own.
+        const prettierIgnore = path.join(cwd, '.prettierignore')
+        if (!fs.existsSync(prettierIgnore)) {
+            fs.copyFileSync(paths.initPrettierIgnore, prettierIgnore)
+        }
 
         const pnpm = selectedOptions.packageManager === 'pnpm'
         const npm = selectedOptions.packageManager === 'npm'
@@ -330,7 +407,10 @@ const command = {
             })
 
             reporter.debug('    Deleting TS files')
-            const filePathsToRemove = path.join(paths.base, '/src/**/*.ts[x]')
+            const filePathsToRemove = path.join(
+                paths.base,
+                '/src/**/*.{ts,tsx}'
+            )
             const filesToRemove = await fg.glob(filePathsToRemove)
 
             filesToRemove.forEach((file) => {
