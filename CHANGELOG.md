@@ -1,3 +1,10 @@
+## [5.5.2](https://github.com/dhis2/cli/compare/v5.5.1...v5.5.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **create-app:** describe orgUnitId as deprecated, not removed ([#648](https://github.com/dhis2/cli/issues/648)) ([bb77273](https://github.com/dhis2/cli/commit/bb772739555300149b236778c1854ffa94342374)), closes [dhis2/capture-app#4875](https://github.com/dhis2/capture-app/issues/4875)
+
 ## [5.5.1](https://github.com/dhis2/cli/compare/v5.5.0...v5.5.1) (2026-12-09)
 
 
