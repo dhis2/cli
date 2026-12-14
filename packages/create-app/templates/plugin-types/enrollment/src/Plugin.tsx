@@ -36,7 +36,8 @@ const Plugin: FC<EnrollmentPluginProps> = ({
     orgUnitId,
     navigate,
 }) => {
-    // orgUnitId is what Capture before 107.10.1 passes
+    // orgUnitId is deprecated (the top bar org unit); it is only a
+    // fallback for Capture before 107.10.1, which has no ownerOrgUnitId
     const workingListOrgUnitId = ownerOrgUnitId ?? orgUnitId
     const { loading, error, data } = useDataQuery<QueryResult>(query, {
         variables: { teiId, programId },

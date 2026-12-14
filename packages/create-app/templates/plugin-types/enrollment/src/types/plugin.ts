@@ -19,8 +19,9 @@ export type EnrollmentPluginProps = {
      */
     ownerOrgUnitId?: string
     /**
-     * @deprecated Removed in Capture 107.10.1. Use `ownerOrgUnitId`, the
-     * enrollment owner. This was the org unit selected in Capture.
+     * @deprecated The org unit selected in Capture's top bar (Capture's
+     * URL). It can be undefined. It will be removed in a future major
+     * version. Use `ownerOrgUnitId`, the enrollment owner.
      */
     orgUnitId?: string
     programId?: string

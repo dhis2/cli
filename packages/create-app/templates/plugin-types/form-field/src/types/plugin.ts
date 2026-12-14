@@ -147,9 +147,10 @@ export type FormFieldPluginContextIds = {
 
 export type FormFieldPluginProps = FormFieldPluginContextIds & {
     /**
-     * @deprecated Removed in Capture 107.10.1. Use `values.orgUnit?.id` for
-     * the org unit in the form, or `ownerOrgUnitId` for the enrollment owner.
-     * This was the org unit selected in Capture.
+     * @deprecated The org unit selected in Capture's top bar (Capture's
+     * URL). It can be undefined. It will be removed in a future major
+     * version. Use `values.orgUnit?.id` for the org unit in the form, or
+     * `ownerOrgUnitId` for the enrollment owner.
      */
     orgUnitId?: string
     fieldsMetadata: FieldsMetadata
