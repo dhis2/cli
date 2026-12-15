@@ -1,4 +1,6 @@
 node_modules
 .nvmrc
+# ...but the app templates ship one
+!**/templates/*/.nvmrc
 .d2rc
 dist
