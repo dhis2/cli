@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-01-03T10:11:58.219Z\n"
-"PO-Revision-Date: 2026-01-03T10:11:58.220Z\n"
+"POT-Creation-Date: 2026-12-07T15:35:26.133Z\n"
+"PO-Revision-Date: 2026-12-07T15:35:26.134Z\n"
 
 msgid "ERROR"
 msgstr "ERROR"
@@ -40,3 +40,7 @@ msgstr "Value Type"
 
 msgid "Created by"
 msgstr "Created by"
+
+msgctxt "Application title"
+msgid "__MANIFEST_APP_TITLE"
+msgstr "{{template-name}}"
