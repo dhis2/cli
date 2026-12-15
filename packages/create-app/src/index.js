@@ -94,16 +94,24 @@ const gitHooksDevDependencies = [
 ]
 const ciFiles = ['.github']
 
-const isInsideGitRepo = (cwd) => {
-    try {
-        execSync('git rev-parse --is-inside-work-tree', {
-            cwd,
-            stdio: 'ignore',
-        })
-        return true
-    } catch {
-        return false
+// Build output that testing a template locally leaves behind (the entries in the
+// templates' .gitignore files), removed before a template is copied
+const templateBuildOutput = ['node_modules', '.d2', 'build', 'src/locales']
+
+// A git work tree has a .git directory (or, for worktrees and submodules, a .git file)
+// in the directory itself or one of its parents. Checked on disk rather than by running
+// git, so it needs no external command.
+const isInsideGitRepo = (dir) => {
+    let current = path.resolve(dir)
+    let parent = path.dirname(current)
+    while (!fs.existsSync(path.join(current, '.git'))) {
+        if (parent === current) {
+            return false
+        }
+        current = parent
+        parent = path.dirname(current)
     }
+    return true
 }
 
 const getBuiltInTemplateDirectory = (templateName) => {
@@ -300,27 +308,29 @@ const command = {
         }
 
         try {
-            // Running git clean on templates folder
-            // This is  useful in local development if you have built the templates for testing
-            // and want to make sure to delete d2 and node_modules folders before copying the template
-            // -d is needed to remove ignored directories (node_modules, .d2, build), and the
-            // command must run inside the templates folder, otherwise git refuses a path
-            // outside the repository it was invoked from.
-            // Only clean inside the dhis2/cli checkout itself: when the CLI is installed in
-            // another repository's (ignored) node_modules, every template file counts as
-            // ignored and would be deleted.
-            const repoRoot = execSync('git rev-parse --show-toplevel', {
-                cwd: templates.templateRoot,
-                encoding: 'utf8',
-                stdio: ['ignore', 'pipe', 'ignore'],
-            }).trim()
+            // In local development, building or testing a template leaves build output
+            // (node_modules, .d2, build, src/locales) in its folder; remove it so it isn't
+            // copied into the new app. Only in the dhis2/cli checkout itself (its root has
+            // .git), not in an installed copy of the CLI.
             const cliRoot = path.resolve(__dirname, '../../..')
-            if (fs.realpathSync(repoRoot) === fs.realpathSync(cliRoot)) {
-                execSync('git clean -X -d -f -- .', {
-                    cwd: templates.templateRoot,
-                    stdio: 'ignore',
+            if (fs.existsSync(path.join(cliRoot, '.git'))) {
+                const templateFolders = fs
+                    .readdirSync(templates.templateRoot, {
+                        withFileTypes: true,
+                    })
+                    .filter((entry) => entry.isDirectory())
+                templateFolders.forEach((folder) => {
+                    templateBuildOutput.forEach((output) =>
+                        fs.removeSync(
+                            path.join(
+                                templates.templateRoot,
+                                folder.name,
+                                output
+                            )
+                        )
+                    )
                 })
-                reporter.debug('Successfully ran git clean')
+                reporter.debug('Removed build output from the templates')
             }
         } catch (err) {
             reporter.debug(err)
@@ -546,10 +556,10 @@ const command = {
         const wantsGitRepo = selectedOptions.gitHooks || selectedOptions.ci
         if (wantsGitRepo && !isInsideGitRepo(paths.base)) {
             try {
-                execSync('git init --quiet', {
-                    cwd: paths.base,
-                    stdio: 'ignore',
-                })
+                // Runs the user's own git from PATH: there is no fixed location to call
+                // it from, and the command and its arguments are constant.
+                const gitInitOptions = { cwd: paths.base, stdio: 'ignore' }
+                execSync('git init --quiet', gitInitOptions) // NOSONAR
                 reporter.info('Initialised a git repository')
             } catch (err) {
                 reporter.warn(
