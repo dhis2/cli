@@ -1,5 +1,10 @@
 packages:
   - packages/*
 
+# Resolve the CLI's own packages (e.g. @dhis2/cli-utils in packages/main) from the
+# workspace, not the registry, so the release can update the lockfile before the
+# new versions are published
+linkWorkspacePackages: true
+
 onlyBuiltDependencies:
   - '@dhis2/cli-utils-codemods'

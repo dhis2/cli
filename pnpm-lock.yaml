@@ -60,11 +60,11 @@ importers:
   packages/main:
     dependencies:
       '@dhis2/cli-app':
-        specifier: 5.5.1
-        version: 5.5.1(typescript@5.8.3)
+        specifier: 5.5.2
+        version: link:../app
       '@dhis2/cli-cluster':
-        specifier: 5.5.1
-        version: 5.5.1
+        specifier: 5.5.2
+        version: link:../cluster
       '@dhis2/cli-helpers-engine':
         specifier: ^3.2.1
         version: 3.2.2
@@ -72,8 +72,8 @@ importers:
         specifier: ^10.7.9
         version: 10.7.9
       '@dhis2/cli-utils':
-        specifier: 5.5.1
-        version: 5.5.1(typescript@5.8.3)
+        specifier: 5.5.2
+        version: link:../utils
       cli-table3:
         specifier: ^0.6.0
         version: 0.6.5
@@ -1370,16 +1370,6 @@ packages:
     engines: {node: ^18.0.0 || >=20.0.0}
     hasBin: true
 
-  '@dhis2/cli-app@5.5.1':
-    resolution: {integrity: sha512-JQD4AE5S2R6E/aQ7v2nl9uhnMju+rgQDCsFQlLEcWjqM7IXvW2G+9Ku++n9ZjcFryqcUCF9pEb4pWcM7hmjXKA==}
-    engines: {node: '>=12'}
-    hasBin: true
-
-  '@dhis2/cli-cluster@5.5.1':
-    resolution: {integrity: sha512-1vRrWDwULZBlTxupFiiubVQnqT2eP720hsF6XpmF2vojKiU2HK4+hf+F9BPRk016sySW1SpR9IRIc8h4jVvHLw==}
-    engines: {node: '>=12'}
-    hasBin: true
-
   '@dhis2/cli-helpers-engine@1.5.0':
     resolution: {integrity: sha512-g2gQlHRrEb1IUHR2SIgc6RDfe+s8LYpZ+2pHp9QBr5xzWlSCCoVXl0hDdRSn0L46HDlpKgwhfa2pq/YVLjcS1g==}
 
@@ -1412,11 +1402,6 @@ packages:
 
   '@dhis2/cli-utils-docsite@3.2.0':
     resolution: {integrity: sha512-U7gUb7PSHdCkWlzMznUQCQR2Lkp+/pMwoo8DC01OzL8JjFojZtP+iSY4Zx4JCmQz7s1Ncyy1bmwRx1+ogQCSsQ==}
-    engines: {node: '>=12'}
-    hasBin: true
-
-  '@dhis2/cli-utils@5.5.1':
-    resolution: {integrity: sha512-rw1z9dJJA0fIeaPYvLsI7/cRq+DA2m1gX1lSbNQlANc6pSz/1IEz1UXVYNGW7s98aMnuieGctRXqej9h3RHocg==}
     engines: {node: '>=12'}
     hasBin: true
 
@@ -10747,7 +10732,7 @@ snapshots:
       '@dhis2/cli-helpers-engine': 3.2.2
       '@jest/core': 27.5.1
       '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.11.0)(type-fest@4.41.0)(webpack-dev-server@4.15.2(webpack@5.100.0))(webpack@5.100.0)
-      '@vitejs/plugin-react': 4.6.0(vite@5.4.19)
+      '@vitejs/plugin-react': 4.6.0(vite@5.4.19(@types/node@24.0.4)(terser@5.43.1))
       '@yarnpkg/lockfile': 1.1.0
       archiver: 7.0.1
       axios: 0.25.0
@@ -10813,47 +10798,6 @@ snapshots:
       - webpack-dev-server
       - webpack-hot-middleware
       - webpack-plugin-serve
-
-  '@dhis2/cli-app@5.5.1(typescript@5.8.3)':
-    dependencies:
-      '@dhis2/cli-app-scripts': 12.11.0-alpha.1(@types/babel__core@7.20.5)(@types/node@24.0.4)(react@18.3.1)(terser@5.43.1)(type-fest@4.41.0)(typescript@5.8.3)(webpack-dev-server@4.15.2(webpack@5.100.0))
-      '@dhis2/cli-helpers-engine': 3.2.2
-    transitivePeerDependencies:
-      - '@rspack/core'
-      - '@swc/core'
-      - '@types/babel__core'
-      - '@types/node'
-      - '@types/webpack'
-      - bufferutil
-      - canvas
-      - debug
-      - esbuild
-      - less
-      - lightningcss
-      - node-notifier
-      - react
-      - react-native
-      - sass
-      - sass-embedded
-      - sockjs-client
-      - stylus
-      - sugarss
-      - supports-color
-      - terser
-      - ts-node
-      - type-fest
-      - typescript
-      - uglify-js
-      - utf-8-validate
-      - webpack-cli
-      - webpack-dev-server
-      - webpack-hot-middleware
-      - webpack-plugin-serve
-
-  '@dhis2/cli-cluster@5.5.1':
-    dependencies:
-      '@dhis2/cli-helpers-engine': 3.2.2
-      cli-table3: 0.6.5
 
   '@dhis2/cli-helpers-engine@1.5.0':
     dependencies:
@@ -10969,33 +10913,6 @@ snapshots:
       url-join: 4.0.1
     transitivePeerDependencies:
       - supports-color
-
-  '@dhis2/cli-utils@5.5.1(typescript@5.8.3)':
-    dependencies:
-      '@dhis2/cli-helpers-engine': 3.2.2
-      '@dhis2/cli-utils-codemods': 3.0.0(@babel/preset-env@7.28.0(@babel/core@7.27.7))
-      '@dhis2/cli-utils-cypress': 9.0.2(@babel/preset-env@7.28.0(@babel/core@7.27.7))
-      '@dhis2/cli-utils-docsite': 3.2.0
-      '@semantic-release/changelog': 6.0.3(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/commit-analyzer': 13.0.1(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/error': 4.0.0
-      '@semantic-release/exec': 7.1.0(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/git': 10.0.1(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/github': 11.0.3(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/npm': 12.0.2(semantic-release@24.2.7(typescript@5.8.3))
-      '@semantic-release/release-notes-generator': 14.0.3(semantic-release@24.2.7(typescript@5.8.3))
-      aggregate-error: 5.0.0
-      dhis2-uid: 0.1.2
-      ejs: 3.1.10
-      glob: 11.0.3
-      inquirer: 7.3.3
-      jsondiffpatch: 0.4.1
-      semantic-release: 24.2.7(typescript@5.8.3)
-      tape: 4.17.0
-    transitivePeerDependencies:
-      - '@babel/preset-env'
-      - supports-color
-      - typescript
 
   '@dhis2/d2-i18n@1.1.3':
     dependencies:
@@ -12250,7 +12167,7 @@ snapshots:
 
   '@ungap/structured-clone@1.3.0': {}
 
-  '@vitejs/plugin-react@4.6.0(vite@5.4.19)':
+  '@vitejs/plugin-react@4.6.0(vite@5.4.19(@types/node@24.0.4)(terser@5.43.1))':
     dependencies:
       '@babel/core': 7.28.0
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.28.0)

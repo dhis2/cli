@@ -95,12 +95,15 @@ const handler = async ({ publish }) => {
         reporter.info('isPnpm:', isPnpm)
     }
 
+    // Update the lockfile for the new versions in the prepare step, so the git plugin
+    // includes it in the release commit (the root lockfile is one of its assets).
+    // This works before publishing because pnpm-workspace.yaml links the workspace
+    // packages instead of resolving them from the registry.
     const updateLockFile = isPnpm
         ? [
               '@semantic-release/exec',
               {
-                  successCmd:
-                      'pnpm install --lockfile-only && git commit -am "chore: bump pnpm-lock.yml ${nextRelease.version} [skip ci]" && git push',
+                  prepareCmd: 'pnpm install --lockfile-only',
               },
           ]
         : undefined
@@ -115,17 +118,9 @@ const handler = async ({ publish }) => {
         updateDepsPlugin,
         changelogPlugin,
         ...publisher(publish, packages),
+        updateLockFile,
         gitPlugin,
         '@semantic-release/github',
-        updateLockFile,
-        [
-            '@semantic-release/git',
-            {
-                assets: [lockFile],
-                message:
-                    'chore: bump pnpm-lock.yml ${nextRelease.version} [skip ci]',
-            },
-        ],
     ]
 
     /* rely on defaults for configuration, except for plugins as they
