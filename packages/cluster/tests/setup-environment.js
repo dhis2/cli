@@ -31,6 +31,57 @@ test('build runtime environment based on defaults', async function (t) {
     t.deepEqual(actual, expected, 'default environment')
 })
 
+test('build runtime environment for a version without the leading "2."', async function (t) {
+    t.plan(1)
+
+    const argv = {
+        name: '43.3.0',
+        getCache: () => cache(null),
+    }
+
+    const cfg = await resolveConfiguration(argv)
+    const actual = makeEnvironment(cfg)
+
+    const expected = {
+        DHIS2_HOME: '/opt/dhis2',
+        DHIS2_CORE_NAME: '43.3.0',
+        DHIS2_CORE_CONTEXT_PATH: '',
+        DHIS2_CORE_IMAGE: 'dhis2/core:43.3.0',
+        DHIS2_CORE_VERSION: '43.3.0',
+        DHIS2_CORE_DB_VERSION: '43.3.0',
+        DHIS2_CORE_PORT: defaults.port,
+    }
+
+    t.deepEqual(actual, expected, 'environment for 43.3.0')
+})
+
+test('build runtime environment for a custom image, where the name is not a version', async function (t) {
+    t.plan(1)
+
+    // d2 cluster up superfly --image core:superfly --db-version dev
+    const argv = {
+        name: 'superfly',
+        image: 'core:superfly',
+        dbVersion: 'dev',
+        getCache: () => cache(null),
+    }
+
+    const cfg = await resolveConfiguration(argv)
+    const actual = makeEnvironment(cfg)
+
+    const expected = {
+        DHIS2_HOME: '/opt/dhis2',
+        DHIS2_CORE_NAME: 'superfly',
+        DHIS2_CORE_CONTEXT_PATH: '',
+        DHIS2_CORE_IMAGE: 'core:superfly',
+        DHIS2_CORE_VERSION: 'superfly',
+        DHIS2_CORE_DB_VERSION: 'dev',
+        DHIS2_CORE_PORT: defaults.port,
+    }
+
+    t.deepEqual(actual, expected, 'custom image environment')
+})
+
 test('build runtime environment based on args', async function (t) {
     t.plan(1)
 
