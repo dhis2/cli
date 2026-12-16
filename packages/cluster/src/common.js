@@ -89,11 +89,37 @@ function replacer(string, token, value) {
 }
 
 function dhis2Home(version) {
-    if (!dockerImageUsingJib(version)) {
+    // The version falls back to the name of the cluster, which can be
+    // anything, as in `d2 cluster up superfly --image core:superfly`. Only a
+    // release from before the move to Jib gets /DHIS2_home: with no release
+    // to go by, assume an image with the current layout.
+    if (parseVersion(version) && !dockerImageUsingJib(version)) {
         return '/DHIS2_home'
     }
 
     return '/opt/dhis2'
+}
+
+/*
+ * Releases are tagged with and without the leading "2.", so 2.43.3.0 and
+ * 43.3.0 are the same version. Returns the major and minor version of either
+ * form, or null if the string is neither.
+ */
+function parseVersion(version) {
+    const segments = version
+        .split('.')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0) // to remove empty segments we get with versions like "2."
+        .map((n) => parseInt(n, 10))
+        .filter((n) => !Number.isNaN(n))
+
+    // omit the "2." as we are not using semver; the segment after it is our actual major version
+    const [major, minor = 0] = segments[0] === 2 ? segments.slice(1) : segments
+    if (major === undefined) {
+        return null
+    }
+
+    return { major, minor }
 }
 
 /*
@@ -109,21 +135,14 @@ function dockerImageUsingJib(version) {
         return true
     }
 
-    const segments = version
-        .split('.')
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0) // to remove empty segments we get with versions like "2."
-        .map((n) => parseInt(n, 10))
-        .filter((n) => !Number.isNaN(n))
-    if (segments.length < 2) {
+    const parsed = parseVersion(version)
+    if (!parsed) {
         throw new Error(
-            `Invalid version format: '${version}'. Must be 'master' or '2.major.minor.patch'. 'patch' being optional.`
+            `Invalid version format: '${version}'. Must be 'master', '2.major.minor.patch' or 'major.minor.patch'. 'minor' and 'patch' being optional.`
         )
     }
 
-    // omit the "2." as we are not using semver; the second segment is our actual major version
-    // eslint-disable-next-line no-unused-vars
-    const [_, major, minor = 0, patch = 0] = segments
+    const { major, minor } = parsed
 
     if (major >= 39) {
         return true

@@ -11,6 +11,14 @@ test(`DHIS2 versions with Docker image containing /opt/dhis2`, async function (t
         '2.38.2.0',
         '2.38.2.1',
         '2.37.9',
+        // the same releases, tagged without the leading "2."
+        '43',
+        '43.3',
+        '43.3.0',
+        '43.3.0-rc',
+        '39.0.0',
+        '38.2.0',
+        '37.9.0',
     ]
     t.plan(versions.length)
 
@@ -30,6 +38,11 @@ test('DHIS2 versions with Docker image built containing /DHIS2_home', async func
         '2.35.14',
         '2.34.0',
         '2.33',
+        // the same releases, tagged without the leading "2."
+        '38',
+        '38.1.1',
+        '37.8.0',
+        '36.13.1',
     ]
     t.plan(versions.length)
 
@@ -39,7 +52,7 @@ test('DHIS2 versions with Docker image built containing /DHIS2_home', async func
 })
 
 test('throws given invalid version', async function (t) {
-    const versions = ['', '   ', '2', '2.']
+    const versions = ['', '   ', '2', '2.', 'superfly']
     t.plan(versions.length)
 
     versions.forEach((version) =>
