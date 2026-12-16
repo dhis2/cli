@@ -60,10 +60,10 @@ importers:
   packages/main:
     dependencies:
       '@dhis2/cli-app':
-        specifier: 5.5.2
+        specifier: 5.5.3
         version: link:../app
       '@dhis2/cli-cluster':
-        specifier: 5.5.2
+        specifier: 5.5.3
         version: link:../cluster
       '@dhis2/cli-helpers-engine':
         specifier: ^3.2.1
@@ -72,7 +72,7 @@ importers:
         specifier: ^10.7.9
         version: 10.7.9
       '@dhis2/cli-utils':
-        specifier: 5.5.2
+        specifier: 5.5.3
         version: link:../utils
       cli-table3:
         specifier: ^0.6.0
@@ -5739,6 +5739,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 

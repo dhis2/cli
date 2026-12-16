@@ -1,3 +1,10 @@
+## [5.5.3](https://github.com/dhis2/cli/compare/v5.5.2...v5.5.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **release:** update pnpm-lock.yaml in the release commit ([#649](https://github.com/dhis2/cli/issues/649)) ([fde6fb0](https://github.com/dhis2/cli/commit/fde6fb0146e78fe99090fbb8678f559718901f61))
+
 ## [5.5.2](https://github.com/dhis2/cli/compare/v5.5.1...v5.5.2) (2026-12-14)
 
 
